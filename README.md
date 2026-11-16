@@ -153,7 +153,8 @@ Loja virtual de roupas esportivas, feita em PHP com banco de dados MySQL. O site
 | [banco.sql](Projeto_vita_sports/banco.sql) | Script de criação do banco, das tabelas e dos dados de exemplo |
 | [admin/painelProdutos.php](Projeto_vita_sports/admin/painelProdutos.php) | Painel do administrador com a lista de produtos |
 | [admin/form.php](Projeto_vita_sports/admin/form.php) | Formulário para cadastrar ou editar um produto |
-| `admin/salvar.php` e `admin/excluir.php` | Vão gravar e excluir os produtos (criados, ainda vazios) |
+| [admin/salvar.php](Projeto_vita_sports/admin/salvar.php) | Grava o produto do formulário (`INSERT` ou `UPDATE`) |
+| [admin/excluir.php](Projeto_vita_sports/admin/excluir.php) | Pede confirmação e exclui um produto |
 | [include/cabecalho.php](Projeto_vita_sports/include/cabecalho.php) | Cabeçalho com logo e menu (Início, Loja, Entrar, Cadastrar) |
 | [include/rodape.php](Projeto_vita_sports/include/rodape.php) | Rodapé do site |
 | [include/funcoes.php](Projeto_vita_sports/include/funcoes.php) | Funções usadas em várias páginas |
@@ -284,6 +285,40 @@ Loja virtual de roupas esportivas, feita em PHP com banco de dados MySQL. O site
 - `banco.sql`: os produtos de exemplo ainda usam imagens em `assets/img/`, e o `select * from usuarios;` de teste continua no meio do script.
 - Criar a página `loja.php`.
 
+#### Aula 32 – Salvar e excluir produtos
+
+##### Corrigido
+
+- `admin/painelProdutos.php`: a consulta passou a usar `p.id_categoria`, então o painel volta a listar os produtos.
+
+##### Alterado
+
+- `login.php`: o formulário envia para `auth/autenticar.php` (sem o `./` no começo).
+- `cadastro.php`: a classe da mensagem de sucesso mudou de `auth-sucesso` para `auth-sucess`.
+
+##### Criado
+
+- `banco.sql`: um usuário administrador de exemplo (`admin@email.com`), com a senha já criptografada pelo `password_hash()`.
+- `admin/salvar.php`: recebe o formulário do `form.php` por `POST` (só para administradores, com `exigirAdmin()`):
+  - valida o nome, o preço (`FILTER_VALIDATE_FLOAT`) e o estoque (`FILTER_VALIDATE_INT`), que não podem ser negativos;
+  - monta um vetor com os valores e usa `UPDATE` quando o `id` vem preenchido e `INSERT` quando é 0;
+  - depois de gravar, volta para o `painelProdutos.php`.
+- `admin/excluir.php`: valida o `id` da URL e, ao abrir a página (`GET`), mostra o nome do produto e pede confirmação. A exclusão só acontece quando o botão envia o formulário por `POST`, com `DELETE`, e depois volta para o painel.
+
+##### Pendente
+
+- `admin/salvar.php`:
+  - o `require_once` aponta para `../includes/funcoes`, mas a pasta é `include/` e falta o `.php`. Do jeito que está, a página dá erro antes de salvar;
+  - na validação, `$preco = false` deveria ser `$preco === false`. Com um `=` só, o preço recebe o resultado da comparação (`true` ou `false`) e é gravado como 1 ou 0;
+  - o campo e a coluna se chamam `id_categoria`, mas o código usa `categoria_id`, tanto no `$_POST` quanto no SQL. O banco recusa o comando;
+  - quando a página não é aberta por `POST`, ela manda para `produtos.php` em vez de `painelProdutos.php`.
+- `admin/excluir.php`: há um `]` sobrando depois do `</p>`, que aparece na tela.
+- `cadastro.php`: a classe da mensagem de sucesso continua diferente do CSS (`auth-sucess` x `auth-success`).
+- `include/cabecalho.php`: os links do menu continuam relativos, então não funcionam dentro de `admin/`.
+- `auth/autenticar.php` continua mandando clientes para o painel do administrador.
+- `banco.sql`: os produtos de exemplo ainda usam imagens em `assets/img/`, e o `select * from usuarios;` de teste continua no meio do script.
+- Criar a página `loja.php`.
+
 ## Como executar
 
 **HTML e CSS:** abra o arquivo `index.html` da aula no navegador (ou use a extensão Live Server do VS Code).
@@ -351,7 +386,7 @@ php -S localhost:8000 -t Projeto_vita_sports
 
 O servidor precisa ser iniciado com `-t Projeto_vita_sports`, porque o CSS é carregado pelo caminho `/assets/css/style.css`, a partir da raiz do site.
 
-Todo usuário criado pelo `cadastro.php` é `cliente`. Para entrar na área de administração, cadastre uma conta e transforme-a em administrador direto no banco:
+O `banco.sql` já cria um administrador (`admin@email.com`). Todo usuário criado pelo `cadastro.php` é `cliente`; para dar acesso à área de administração a outra conta, altere o tipo dela direto no banco:
 
 ```sql
 UPDATE usuarios SET tipo_usuario = 'admin' WHERE email = 'seu@email.com';

@@ -8,7 +8,7 @@ require_once __DIR__ . "/../include/funcoes.php";
 exigirAdmin();
 
 $produtos=$pdo->query(" SELECT p.id, p.nome, p.preco, p.estoque, c.nome AS categoria 
-                        FROM produtos p INNER JOIN categorias c ON c.id_categoria = p.id_catrgoria
+                        FROM produtos p INNER JOIN categorias c ON c.id_categoria = p.id_categoria
                         ORDER BY p.id DESC")->fetchAll();
 
 $titulo = "ADMIN | VITTA";

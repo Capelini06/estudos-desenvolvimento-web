@@ -97,7 +97,7 @@ include "./include/cabecalho.php";
             <?php endif; ?>
     
             <?php if($sucesso !== ""): ?>
-                <div class="auth-message auth-sucesso" role="status">
+                <div class="auth-message auth-sucess" role="status">
                     <?= e($sucesso) ?>
                     <p>
                         <a href="login.php">Ir para o Login.</a>

@@ -34,6 +34,10 @@ CREATE TABLE Produtos (
 
 select * from usuarios;
 
+INSERT INTO usuarios (nome, email, senha, tipo_usuario) VALUES
+("admin", "admin@email.com", "$2y$12$56JDP0.Mce/VSmU80ZFlJOe5ztrV7cLEKzV386Slc0KvUJxBG2vwC", "admin");
+
+
 INSERT INTO categorias (nome, descricao) VALUES
 ('Camisetas','Camisetas esportivas'),('Calças e Shorts','Peças inferiores'),('Acessórios','Acessórios esportivos');
 

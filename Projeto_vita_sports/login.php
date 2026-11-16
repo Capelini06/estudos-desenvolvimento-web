@@ -15,7 +15,7 @@ $senha = "";
             <em>AQUI</em>
         </h1>
     </section>
-    <form action="./auth/autenticar.php" method="POST">
+    <form action="auth/autenticar.php" method="POST">
         <small>ÁREA RESTRITA</small>
         <h2>Acesse sua conta</h2>
 
