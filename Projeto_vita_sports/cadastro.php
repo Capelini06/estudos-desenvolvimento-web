@@ -86,7 +86,7 @@ include "./include/cabecalho.php";
     </section>
         
         <form action="cadastro.php" method="post">
-            <small>NOVA CONTA</small>
+                        <small>NOVA CONTA</small>
             <h2>Cadastre-se:</h2>
             <?php if(!empty($erros)): ?>
                 <div class="auth-message auth-error" role="alert">
@@ -102,7 +102,6 @@ include "./include/cabecalho.php";
                     <p>
                         <a href="login.php">Ir para o Login.</a>
                     </p>
-                </div>
             <?php endif; ?>
     
             <label  for="nome">Nome Completo:</label>

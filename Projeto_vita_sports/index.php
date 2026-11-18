@@ -26,7 +26,7 @@ $produtos = $pdo->query("SELECT id, nome, preco, descricao FROM produtos ORDER B
         <div class="products">
 
             <?php foreach ($produtos as $p): ?>
-                <a href="produtos.php?id=<?= (int) $p["id"] ?>" class="product">
+                <a href="produto.php?id=<?= (int) $p["id"] ?>" class="product">
                     <div class="visual">
                         VITTA / <?= (int) $p["id"] ?>
                     </div>

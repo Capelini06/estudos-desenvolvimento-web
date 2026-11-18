@@ -1,10 +1,10 @@
 <?php
 
 session_start();
-require_once __DIR__ . "/../includes/funcoes";
+require_once __DIR__ . "/../config/conexao.php";
+require_once __DIR__ . "/../include/funcoes.php";
 
 exigirAdmin();
-require_once __DIR__ . "/../config/conexao.php";
 
 if($_SERVER["REQUEST_METHOD"] !== "POST"){
     header("Location: produtos.php");
@@ -25,19 +25,19 @@ if(
 
 $produto = [
     ":nome" => $nome,
-    ":descricao" => trim($_POST["descricao"] ?? ""),
+    ":id_categoria" => ($_POST["id_categoria"] ?? "")!=="" ? (int)$_POST["id_categoria"]: null,
     ":preco" => $preco,
-    ":imagem_url" => trim($_POST["imagem_url"] ?? ""),
-    ":tamanho" => trim($_POST["tamanho"] ?? ""),
     ":estoque" => $estoque,
-    ":categoria_id" => ($_POST["categoria_id"] ?? "")!=="" ? (int)$_POST["categoria_id"]: null
+    ":descricao" => trim($_POST["descricao"] ?? ""),
+    ":imagem_url" => trim($_POST["imagem_url"] ?? ""),
+    ":tamanho" => trim($_POST["tamanho"] ?? "")
 ];
 
 if($id){
     $produto[":id"]=$id;
-    $sql = "UPDATE produtos SET nome = :nome, descricao = :descricao, preco = :preco, imagem_url = :imagem_url, tamanho = :tamanho, estoque = :estoque, categoria_id = :categoria_id WHERE id=:id";
+    $sql = "UPDATE produtos SET nome = :nome, id_categoria = :id_categoria, preco = :preco, estoque = :estoque, descricao = :descricao,  imagem_url = :imagem_url, tamanho = :tamanho WHERE id=:id";
 } else {
-    $sql = "INSERT INTO produtos(nome, descricao, preco, imagem_url, tamanho, estoque, categoria_id) VALUES (:nome, :descricao, :preco, :imagem_url, :tamanho, :estoque, :categoria_id)";
+    $sql = "INSERT INTO produtos(nome, id_categoria, preco, estoque, descricao,  imagem_url, tamanho) VALUES (:nome, :id_categoria, :preco, :estoque, :descricao,  :imagem_url, :tamanho)";
 }
 
 $banco = $pdo ->prepare($sql);

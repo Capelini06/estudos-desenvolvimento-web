@@ -145,17 +145,19 @@ Loja virtual de roupas esportivas, feita em PHP com banco de dados MySQL. O site
 | Arquivo | Função |
 | --- | --- |
 | [index.php](Projeto_vita_sports/index.php) | Página inicial com os produtos em destaque |
-| [produtos.php](Projeto_vita_sports/produtos.php) | Página de detalhes de um produto |
+| [loja.php](Projeto_vita_sports/loja.php) | Loja com todos os produtos e busca por nome |
+| [produto.php](Projeto_vita_sports/produto.php) | Página de detalhes de um produto |
 | [cadastro.php](Projeto_vita_sports/cadastro.php) | Cadastro de novos clientes |
 | [login.php](Projeto_vita_sports/login.php) | Formulário de login |
 | [auth/autenticar.php](Projeto_vita_sports/auth/autenticar.php) | Confere o e-mail e a senha e inicia a sessão do usuário |
+| [auth/logout.php](Projeto_vita_sports/auth/logout.php) | Encerra a sessão do usuário |
 | [config/conexao.php](Projeto_vita_sports/config/conexao.php) | Conexão com o banco `vita_sports` |
 | [banco.sql](Projeto_vita_sports/banco.sql) | Script de criação do banco, das tabelas e dos dados de exemplo |
 | [admin/painelProdutos.php](Projeto_vita_sports/admin/painelProdutos.php) | Painel do administrador com a lista de produtos |
 | [admin/form.php](Projeto_vita_sports/admin/form.php) | Formulário para cadastrar ou editar um produto |
 | [admin/salvar.php](Projeto_vita_sports/admin/salvar.php) | Grava o produto do formulário (`INSERT` ou `UPDATE`) |
 | [admin/excluir.php](Projeto_vita_sports/admin/excluir.php) | Pede confirmação e exclui um produto |
-| [include/cabecalho.php](Projeto_vita_sports/include/cabecalho.php) | Cabeçalho com logo e menu (Início, Loja, Entrar, Cadastrar) |
+| [include/cabecalho.php](Projeto_vita_sports/include/cabecalho.php) | Cabeçalho com logo e menu, que muda conforme o usuário está logado ou não |
 | [include/rodape.php](Projeto_vita_sports/include/rodape.php) | Rodapé do site |
 | [include/funcoes.php](Projeto_vita_sports/include/funcoes.php) | Funções usadas em várias páginas |
 | [assets/css/style.css](Projeto_vita_sports/assets/css/style.css) | Estilos do site |
@@ -318,6 +320,54 @@ Loja virtual de roupas esportivas, feita em PHP com banco de dados MySQL. O site
 - `auth/autenticar.php` continua mandando clientes para o painel do administrador.
 - `banco.sql`: os produtos de exemplo ainda usam imagens em `assets/img/`, e o `select * from usuarios;` de teste continua no meio do script.
 - Criar a página `loja.php`.
+
+#### Aula 33 – Loja, menu com sessão e logout
+
+##### Corrigido
+
+- `admin/salvar.php`:
+  - o `require_once` passou a apontar para `../include/funcoes.php`, e a conexão é carregada antes da verificação de administrador;
+  - o campo e a coluna da categoria passaram a se chamar `id_categoria`, iguais ao `<select>` do `form.php` e ao banco.
+- `auth/autenticar.php`: só administradores vão para o `admin/painelProdutos.php`; clientes voltam para o `index.php`.
+- `include/cabecalho.php`: os links do menu ganharam um prefixo (`$prefixo`), que vira `../` quando a página está dentro de `admin/` ou `auth/` (verificado em `$_SERVER["PHP_SELF"]` com `str_contains()`), então o menu passa a funcionar na área de administração.
+
+##### Alterado
+
+- `produtos.php` foi renomeado para `produto.php`, o nome que a loja já usava, e o `index.php` passou a levar para ele.
+- `auth/autenticar.php` foi reescrito:
+  - o e-mail passa por `trim()` e `filter_var()`, e a senha vazia também é recusada;
+  - quando o login falha, o motivo é registrado no log com `error_log()`, mas o usuário vê sempre o mesmo aviso;
+  - além do `password_verify()`, aceita senhas que foram gravadas direto no banco em texto puro, MD5 ou SHA1 e, nesses casos, troca a senha por um hash com `password_hash()`. Também refaz o hash com `password_needs_rehash()` quando necessário;
+  - confere se o `tipo_usuario` é `admin` ou `cliente` antes de criar a sessão;
+  - o tipo do usuário fica guardado em `$_SESSION["tipo_usuario"]` (antes era `$_SESSION["tipo"]`), e o `exigirAdmin()` foi ajustado para ler o novo nome.
+- `include/cabecalho.php`: inicia a sessão, se ainda não estiver ativa, e muda o menu conforme o usuário: o link "Admin" aparece só para administradores, e "Entrar" e "Cadastrar-se" dão lugar a "Sair" quando há alguém logado.
+- `include/funcoes.php`: duas funções novas:
+  - `exigirLogin()`: manda para o `login.php` quem não estiver logado;
+  - `exigirCliente()`: chama o `exigirLogin()` e deveria deixar passar só clientes.
+
+##### Criado
+
+- `loja.php`: lista todos os produtos com o nome da categoria (`INNER JOIN`), em ordem alfabética. Tem um campo de busca que filtra pelo nome com `LIKE`, usando `bindValue()` com `%` antes e depois do termo. Quando nada é encontrado, mostra "Nenhum produto encontrado.".
+- `auth/logout.php`: encerra a sessão: esvazia `$_SESSION`, apaga o cookie da sessão com `setcookie()` e uma data no passado (usando os dados de `session_get_cookie_params()`), chama `session_destroy()` e volta para a página inicial.
+
+##### Pendente
+
+- `include/cabecalho.php`: o link "Sair" aponta para `logout.php`, mas o arquivo está em `auth/logout.php`. Do jeito que está, o link não funciona.
+- `loja.php`:
+  - o formulário de busca usa `action="get"`, quando deveria ser `method="get"`. A busca é enviada para um endereço `get`, que não existe;
+  - corrigir o texto "Econtre".
+- `auth/autenticar.php`:
+  - o `print_r()` antes do `header()` dos administradores escreve na tela antes do redirecionamento e pode impedir que ele aconteça. Deve ser removido;
+  - aceitar senhas em texto puro, MD5 ou SHA1 e testar a senha também com `trim()` serve como ajuda para os testes, mas enfraquece o login. Com todos os usuários cadastrados pelo `cadastro.php` ou pelo `banco.sql`, basta o `password_verify()`;
+  - o log grava o e-mail e o começo do hash da senha a cada falha.
+- `include/funcoes.php`: o `exigirCliente()` lê `$_SESSION["e_admin"]`, que não existe (o certo é `tipo_usuario`), e manda para `admin/produtos.php`, que também não existe. Do jeito que está, ninguém passa por ele.
+- `admin/salvar.php`:
+  - na validação, `$preco = false` continua com um `=` só, em vez de `$preco === false`;
+  - quando a página não é aberta por `POST`, ainda manda para `produtos.php` em vez de `painelProdutos.php`.
+- `cadastro.php`:
+  - o `</div>` da mensagem de sucesso foi apagado, então a `<div>` fica aberta;
+  - a classe da mensagem de sucesso continua diferente do CSS (`auth-sucess` x `auth-success`).
+- `banco.sql`: os produtos de exemplo ainda usam imagens em `assets/img/`, e o `select * from usuarios;` de teste continua no meio do script.
 
 ## Como executar
 
