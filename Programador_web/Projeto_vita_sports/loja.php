@@ -21,7 +21,7 @@ include 'include/cabecalho.php';
 <main class="section">
     <small>VITTA / COLEÇÃO</small>
     <h1>Econtre seu próximo movimento.</h1>
-    <form action="get" class="search">
+    <form action="" method="get" class="search">
         <input name="busca" value="<?= e($busca) ?>" placeholder="Buscar produto...">
         <button class="btn">Buscar</button>
     </form>

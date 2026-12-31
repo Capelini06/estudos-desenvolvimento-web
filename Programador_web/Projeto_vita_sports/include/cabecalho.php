@@ -9,7 +9,7 @@ $prefixo = (str_contains($_SERVER['PHP_SELF'] ?? '', '/admin/') || str_contains(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $titulo ?? "Vitta Sports" ?></title>
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="<?= $prefixo ?>assets/css/style.css">
 </head>
 
 <body>
@@ -22,7 +22,7 @@ $prefixo = (str_contains($_SERVER['PHP_SELF'] ?? '', '/admin/') || str_contains(
         <a href="<?= $prefixo ?>admin/painelProdutos.php">Admin</a>
     <?php endif; ?>
     <?php if (isset($_SESSION['usuario_id'])): ?>
-        <a href="<?= $prefixo ?>logout.php">Sair</a>
+        <a href="<?= $prefixo ?>auth/logout.php">Sair</a>
     <?php else: ?>
         <a href="<?= $prefixo ?>login.php">Entrar</a>
         <a href="<?= $prefixo ?>cadastro.php">Cadastrar-se</a>
