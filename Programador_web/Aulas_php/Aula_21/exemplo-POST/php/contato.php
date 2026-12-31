@@ -12,4 +12,4 @@ if(isset($_POST["nome"]) && isset($_POST["email"]) && isset($_POST["mensagem"]))
 } else {
     echo "<p>Nenhum dado recebido. Preencha o formulario primeiro.</p>";
 }
-echo "<p><a href='contato.html'>VOLTAR</a></p>";
+echo "<p><a href='../html/contato.html'>VOLTAR</a></p>";
